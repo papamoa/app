@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S30">
-<meta name="s30-build" content="2026-12-15c">
+<meta name="s30-build" content="2026-12-15d">
 <script>
 (function(){
   try{
@@ -358,7 +358,7 @@ header.top{gap:10px;justify-content:flex-start}
     </div>
 
     <div class="sec"><h2>Studio news</h2></div>
-    <div class="hscroll">
+    <div class="hscroll" id="news">
       <div class="news"><span class="tagp y">New</span><div class="t">Xmas Awards nominations are open</div><div class="s">Nominate a member who's smashed it this year.</div></div>
       <div class="news"><span class="tagp">Timetable</span><div class="t">Rogue is on the timetable</div><div class="s">Olympic lifting + conditioning.</div></div>
       <div class="news"><span class="tagp">Nutrition</span><div class="t">Summer Incoming challenge</div><div class="s">4 weeks, small group. Check Nourish.</div></div>
@@ -567,6 +567,18 @@ header.top{gap:10px;justify-content:flex-start}
     $("#board").innerHTML=r.slice(3).map((x,i)=>`<div class="li ${x[2]?"me":""}"><span class="rank">${i+4}</span><span class="ava">${ini(x[0])}</span><div class="grow"><div class="t">${x[0]}${x[2]?" (you)":""}</div></div><span class="val">${x[1]} <span class="muted" style="font-weight:500">${b.unit}</span></span></div>`).join("");
   }
 
+
+  // Studio news: live from the "S30 App News" Google Sheet (falls back to the built-in posts if it can't load)
+  (function(){
+    const URL="https://docs.google.com/spreadsheets/d/1P2WGlxYxGSLrrUBPApSJ3KKFQaVDFNumaYE3F4-pa8s/gviz/tq?tqx=out:csv";
+    const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    function csv(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"){row.push(f);rows.push(row);row=[];f=""}else if(c!="\r")f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+    fetch(URL+"&nc="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+      const rows=csv(t).slice(1).filter(r=>r[0]&&r[0].trim()&&!/^no$/i.test((r[3]||"").trim()));
+      if(!rows.length)return;
+      $("#news").innerHTML=rows.map(r=>{const tag=(r[2]||"").trim();return `<div class="news">${tag?`<span class="tagp ${/^new$/i.test(tag)?"y":""}">${esc(tag)}</span>`:""}<div class="t">${esc(r[0].trim())}</div><div class="s">${esc((r[1]||"").trim())}</div></div>`}).join("");
+    }).catch(()=>{});
+  })();
   // S30 Points: coming soon teaser
   seg("#rw-mode",b=>{const p=b.dataset.m==="points";$("#rw-points").hidden=!p;$("#rw-partners").hidden=p;});
   $("#notify").onclick=()=>{$("#notify").textContent="You're on the list";$("#notify").disabled=true;toast("We'll let you know");};
