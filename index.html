@@ -10,6 +10,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S30">
+<meta name="s30-build" content="2026-12-15b">
+<script>
+(function(){
+  try{
+    var mine=document.querySelector('meta[name="s30-build"]').content;
+    fetch("./?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+      var m=t.match(/name="s30-build" content="([^"]+)"/);
+      if(m&&m[1]!==mine&&!sessionStorage.getItem("s30-reloaded-"+m[1])){sessionStorage.setItem("s30-reloaded-"+m[1],"1");location.replace("./?nc="+Date.now()+location.hash);}
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
