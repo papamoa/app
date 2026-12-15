@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>S30 Papamoa</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S30">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+html:not(.s30-unlocked) .app,html:not(.s30-unlocked) nav.tabs{display:none}
+html.s30-unlocked #gate{display:none}
+#gate{position:fixed;inset:0;z-index:100;background:#000;color:#fafafa;display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px));font-family:"Inter",system-ui,-apple-system,sans-serif}
+#gate .gbox{width:100%;max-width:360px;text-align:center}
+#gate .glock{font-family:"Archivo","Arial Black",sans-serif;font-weight:900;font-size:56px;display:inline-flex;align-items:center;line-height:1}
+#gate .glock svg{height:.8em;width:auto;fill:#ffd60a;margin:0 .04em}
+#gate .gsub{font-family:"Archivo","Arial Black",sans-serif;font-weight:800;color:#ffd60a;letter-spacing:.3em;font-size:13px;margin-top:4px}
+#gate h1{font-family:"Archivo","Arial Black",sans-serif;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:26px;margin:28px 0 6px}
+#gate p{color:#8e8e93;font-size:14px;margin:0 0 18px}
+#gate input{width:100%;box-sizing:border-box;background:#1b1b1e;border:1.5px solid #26262a;color:#fafafa;padding:14px;font:600 18px "Inter",sans-serif;text-align:center;letter-spacing:.1em;border-radius:0}
+#gate input:focus{outline:2px solid #ffd60a;outline-offset:2px}
+#gate button{margin-top:10px;width:100%;background:#ffd60a;color:#0a0a0a;border:0;padding:14px;font-family:"Archivo","Arial Black",sans-serif;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:14px;cursor:pointer}
+#gate .err{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:10px}
+</style>
+<script>try{if(localStorage.getItem("s30app-ok")==="1")document.documentElement.classList.add("s30-unlocked")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,600;100,800;125,800;125,900&family=Knewave&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: clean native-feeling phone app. Black base, raised dark cards with soft radius, one yellow accent, S>30 chevron logo, one stacked solid/outline brand moment per screen. */
+:root{
+  --bg:#000; --surface:#111113; --surface-2:#1b1b1e; --line:#26262a;
+  --fg:#fafafa; --muted:#8e8e93; --yellow:#ffd60a; --ink:#0a0a0a; --good:#32d74b;
+  --head:"Archivo","Arial Black",sans-serif;
+  --brush:"Knewave","Impact",cursive;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:var(--body);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;padding-block:12px}
+.logo{display:flex;align-items:center;gap:8px}
+.lock{display:inline-flex;align-items:center;font-family:var(--head);font-weight:900;font-size:24px;line-height:1;letter-spacing:-.5px}
+.lock svg{height:.8em;width:auto;margin:0 .03em 0 .05em;fill:var(--yellow)}
+.logo small{font-family:var(--head);font-weight:700;font-size:9px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;border-left:1px solid var(--line);padding-left:8px;line-height:1.2}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.icon-btn{background:var(--surface);border:0;color:var(--fg);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 2px var(--surface)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:13px;text-decoration:none}
+
+section.view{display:flex;flex-direction:column;gap:14px;padding-block:8px}
+.hello{font-size:15px;color:var(--muted);font-weight:500}
+.stack{font-family:var(--head);font-weight:900;text-transform:uppercase;line-height:.9;letter-spacing:-.5px;margin:0;font-size:clamp(40px,12.5vw,52px)}
+.stack span{display:block}
+.stack .o{color:transparent;-webkit-text-stroke:1.5px var(--yellow)}
+.title{font-family:var(--head);font-weight:900;font-size:30px;text-transform:uppercase;letter-spacing:-.3px;margin:0;line-height:1}
+.sub{color:var(--muted);font-size:14px;margin-top:-6px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.sec h2{font-family:var(--head);font-weight:800;font-size:17px;margin:0}
+.sec a,.sec span{font-size:13px;color:var(--yellow);text-decoration:none;font-weight:600}
+.muted{color:var(--muted)}
+.sample{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:4px 10px;align-self:flex-start}
+
+.card{background:var(--surface);border-radius:20px;padding:16px}
+.card.y{background:var(--yellow);color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border-radius:18px;padding:14px 12px}
+.stat b{display:block;font-family:var(--head);font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{font-size:12px;color:var(--muted);font-weight:500}
+.btn{font-family:var(--head);font-weight:800;font-size:14px;border:0;border-radius:999px;padding:13px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--fg)}
+.btn.y{background:var(--yellow);color:var(--ink)}
+.btn.soft{background:rgba(0,0,0,.1);color:var(--ink)}
+.btn:focus-visible,.icon-btn:focus-visible,.tab:focus-visible,.chip:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+
+/* next class */
+.nc-top{display:flex;justify-content:space-between;align-items:flex-start}
+.nc-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.nc-time{font-family:var(--head);font-weight:900;font-size:38px;line-height:1;margin-top:6px;font-variant-numeric:tabular-nums}
+.nc-name{font-family:var(--head);font-weight:800;font-size:18px;margin-top:2px}
+.nc-meta{font-size:14px;margin-top:2px;opacity:.75}
+.chev-mark{width:46px;height:46px;opacity:.9}
+.nc-btns{display:flex;gap:8px;margin-top:16px}
+.nc-btns .btn{flex:1}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.week div{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11px;color:var(--muted);font-weight:600}
+.week i{width:30px;height:30px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-style:normal;color:var(--muted);font-size:12px}
+.week i.on{background:var(--yellow);color:var(--ink)}
+.week i.today{box-shadow:0 0 0 2px var(--fg)}
+
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);border-radius:99px}
+
+/* horizontal news */
+.hscroll{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px));padding-bottom:4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.news{flex:0 0 78%;scroll-snap-align:start;background:var(--surface);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.news .t{font-family:var(--head);font-weight:800;font-size:17px;line-height:1.15}
+.news .s{font-size:13px;color:var(--muted)}
+.tagp{align-self:flex-start;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--fg)}
+.tagp.y{background:var(--yellow);color:var(--ink)}
+.tagp.g{background:rgba(50,215,75,.15);color:var(--good)}
+
+.list{background:var(--surface);border-radius:20px;padding-inline:16px}
+.li{display:flex;align-items:center;gap:12px;padding-block:13px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:600}
+.li .s{font-size:13px;color:var(--muted)}
+.chev-r{color:var(--muted);font-size:20px}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-family:var(--head);font-weight:800;font-size:12px;color:var(--fg);flex:none}
+
+/* member card */
+.memcard{border-radius:22px;padding:20px;background:#0d0d0f;border:1px solid #2c2c30;position:relative;overflow:hidden;aspect-ratio:1.586;max-width:100%;display:flex;flex-direction:column;justify-content:space-between}
+.memcard .pat{position:absolute;right:-30px;top:-20px;width:220px;height:220px;opacity:.12;fill:var(--yellow)}
+.memcard > *{position:relative}
+.mc-name{font-family:var(--head);font-weight:800;font-size:20px}
+.code{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:.2em;color:var(--muted);font-variant-numeric:tabular-nums}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--good);background:rgba(50,215,75,.12);padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chip{border:0;background:var(--surface);color:var(--fg);font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:var(--body)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--ink)}
+.tile{width:46px;height:46px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;font-family:var(--head);font-weight:900;color:var(--yellow);font-size:18px;flex:none}
+.deal{font-weight:700;color:var(--yellow);font-size:14px}
+
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select{background:var(--surface-2);border:1px solid transparent;color:var(--fg);border-radius:12px;padding:12px;font:500 16px var(--body);width:100%;min-width:0;-webkit-appearance:none;appearance:none}
+.pbv{font-family:var(--head);font-weight:800;font-size:26px;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:4px}
+.pbv small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:500;margin-left:2px}
+.spark{width:100%;height:50px;display:block}
+
+/* segmented + boards */
+.seg{display:flex;background:var(--surface);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;border:0;color:var(--muted);font-weight:600;font-size:13px;padding:8px 6px;border-radius:9px;cursor:pointer;white-space:nowrap;font-family:var(--body)}
+.seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--fg)}
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:8px;text-align:center}
+.podium .p{display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium .ava{width:52px;height:52px;font-size:15px}
+.podium .first .ava{width:64px;height:64px;background:var(--yellow);color:var(--ink);font-size:18px}
+.podium .blk{width:100%;background:var(--surface);border-radius:14px 14px 0 0;padding-top:10px;font-family:var(--head);font-weight:900;font-size:22px;color:var(--muted)}
+.podium .first .blk{background:var(--surface-2);color:var(--yellow)}
+.podium .nm{font-weight:600;font-size:13px}
+.podium .v{font-size:12px;color:var(--muted)}
+.rank{font-family:var(--head);font-weight:800;width:22px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.li.me{margin-inline:-8px;padding-inline:8px;border-radius:12px;background:rgba(255,214,10,.1);border-bottom-color:transparent}
+.val{font-weight:700;font-variant-numeric:tabular-nums}
+
+.prof{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-block:8px}
+.prof .av{width:84px;height:84px;font-size:28px}
+.prof h1{font-family:var(--head);font-weight:900;font-size:26px;margin:4px 0 0}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(10,10,10,.9);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav.tabs .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.tab{color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;font-size:10.5px;font-weight:600;text-decoration:none}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--yellow)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--ink);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;z-index:40;white-space:nowrap}
+
+/* --- poster-matched styling (Meet the Staff + Class Timetable posts) --- */
+header.top{gap:10px;justify-content:flex-start}
+.st{font-family:var(--head);font-weight:800;font-stretch:125%;font-size:10px;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;flex:none}
+.st span{color:var(--yellow)}
+.strip-line{flex:1;height:2px;background:var(--fg);min-width:12px}
+.ptitle{position:relative;padding-top:18px;padding-bottom:4px}
+.ptitle h1{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:clamp(30px,9.5vw,40px);line-height:1;text-transform:uppercase;margin:0;letter-spacing:-.5px;position:relative}
+.ptitle .br{display:block;font-family:var(--head);font-weight:900;font-stretch:125%;text-transform:uppercase;color:var(--yellow);font-size:clamp(22px,7vw,28px);line-height:1.05;margin-top:4px;position:relative;letter-spacing:-.3px}
+.ptitle .br.big{font-size:clamp(46px,15vw,64px);line-height:.95;margin-top:2px}
+.crown{position:absolute;left:-6px;top:0;width:40px;height:26px;transform:rotate(-14deg);z-index:1}
+.br{font-family:var(--head);font-weight:900;font-stretch:125%;color:var(--yellow);text-transform:uppercase}
+.has-rep{overflow:hidden;padding-bottom:10px}
+.rep{position:absolute;right:-4px;top:4px;bottom:0;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;opacity:.22}
+.rep span{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:22px;line-height:1.02;color:transparent;-webkit-text-stroke:1px var(--fg);text-transform:uppercase;white-space:nowrap}
+.sec h2{font-weight:900;font-stretch:125%;font-size:15px;text-transform:uppercase;letter-spacing:.01em}
+.card,.stat,.news,.list,.memcard,.seg,input,select,.podium .blk{border-radius:0}
+.ybox{position:relative;padding-top:22px}
+.ytab{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--ink);font-family:var(--head);font-weight:900;font-stretch:125%;font-size:20px;text-transform:uppercase;padding:8px 22px;white-space:nowrap;z-index:1}
+.ybody{background:var(--yellow);color:var(--ink);padding:30px 16px 16px}
+.ybody .nc-name{font-family:var(--brush);font-size:40px;line-height:1;text-transform:uppercase;font-weight:400}
+.ybody .nc-time{font-family:var(--brush);font-size:34px;font-weight:400;margin-top:2px}
+.ybody .nc-meta{font-weight:600;opacity:.8}
+.ybody .nc-label{font-family:var(--head);font-weight:800;font-stretch:125%;font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:12px}
+.ybody .nc-btns{margin-top:10px}
+.btn{border-radius:0;font-stretch:125%;text-transform:uppercase;font-size:12px;letter-spacing:.02em}
+.stat b,.pbv,.podium .blk,.rank{font-stretch:125%;font-weight:900}
+.week i{border-radius:0}
+.tagp,.chip,.sample,.live{border-radius:0}
+.chip[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.seg button{border-radius:0}
+.seg button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.tile{border-radius:0;background:var(--yellow);color:var(--ink)}
+.deal{font-family:var(--head);font-weight:800;font-size:14px;line-height:1.3}
+
+.podium .nm{font-weight:700;font-size:13px}
+.prof h1{font-stretch:125%;text-transform:uppercase;font-size:30px}
+.foot{display:flex;align-items:center;gap:14px;border-top:2px solid var(--fg);padding-top:16px;margin-top:10px}
+.lockwrap{display:flex;flex-direction:column;align-items:center}
+.foot .lock{font-size:40px;font-stretch:100%}
+.lock-sub{font-family:var(--head);font-weight:800;color:var(--yellow);letter-spacing:.3em;font-size:11px;text-transform:uppercase}
+.foot .vr{width:2px;align-self:stretch;background:var(--fg)}
+.foot .mot{font-family:var(--head);font-weight:600;font-stretch:100%;font-size:13px;line-height:1.25;text-transform:uppercase;letter-spacing:.06em}
+.lock{font-stretch:100%}
+
+.mcard{position:relative;overflow:hidden;background:var(--surface);border:2px solid var(--yellow);aspect-ratio:1.586;max-width:100%;display:flex;flex-direction:column}
+.mc-rep{position:absolute;right:-6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;opacity:.13;pointer-events:none}
+.mc-rep span{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:26px;line-height:1.02;color:transparent;-webkit-text-stroke:1px var(--fg);text-transform:uppercase}
+.mc-in{position:relative;flex:1;padding:16px 18px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.mc-label{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow)}
+.mc-name{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:clamp(22px,7vw,28px);text-transform:uppercase;line-height:1.05;letter-spacing:-.3px;color:var(--fg)}
+.mcard .code{font-size:11px;letter-spacing:.14em;color:var(--muted);font-family:var(--head);font-weight:700;text-transform:uppercase}
+.mc-strip{position:relative;background:var(--yellow);color:var(--ink);display:flex;align-items:center;gap:4px;padding:7px 18px;font-family:var(--head);font-weight:900;font-stretch:125%;font-size:11px;text-transform:uppercase}
+.mc-strip span{flex:1}
+.mc-strip svg{height:12px;width:8px;fill:var(--ink)}
+.mcard .live{background:rgba(50,215,75,.14)}
+
+#rw-partners[hidden],#rw-points[hidden]{display:none!important}
+.pts-big{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}
+.pts-next{margin-top:12px;font-weight:600;font-size:14px}
+.pts-next .bar{background:rgba(0,0,0,.15);margin-top:6px}
+.pts-next .bar i{background:var(--ink)}
+.ptile{width:52px;height:38px;background:var(--surface-2);color:var(--yellow);display:grid;place-items:center;font-family:var(--head);font-weight:900;font-stretch:125%;font-size:13px;flex:none}
+.poll-opts{display:flex;flex-direction:column;gap:8px}
+.popt{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);border:1.5px solid var(--line);color:var(--fg);padding:12px;font:600 14px var(--body);cursor:pointer;text-align:left}
+.popt span,.popt em{position:relative;z-index:1;font-style:normal}
+.popt i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,214,10,.22);transition:width .5s}
+.popt.mine{border-color:var(--yellow)}
+.popt:disabled{cursor:default}
+.qr{width:76px;height:76px;flex:none;background:var(--fg);padding:6px;display:grid;grid-template-columns:repeat(9,1fr);gap:0}
+.qr b{background:var(--ink)}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:var(--surface);padding:14px;display:flex;flex-direction:column;gap:8px;border:0;color:var(--fg);text-align:left;cursor:pointer;font-family:var(--body)}
+.item .ic{height:70px;background:var(--surface-2);display:grid;place-items:center}
+.item .ic svg{width:40px;height:40px;stroke:var(--yellow);fill:none;stroke-width:1.8}
+.item .nm{font-weight:700;font-size:14px;line-height:1.2}
+.item .pr{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:15px;color:var(--yellow)}
+.item.lock .pr{color:var(--muted)}
+.item .st{font-size:11px;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:16px}
+.modal-in{background:var(--surface);border:2px solid var(--yellow);width:100%;max-width:380px;padding:22px;text-align:center}
+.rcode{font-family:var(--head);font-weight:900;font-stretch:125%;font-size:30px;letter-spacing:.08em;color:var(--ink);background:var(--yellow);padding:12px;margin-block:14px}
+.soon{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--yellow);padding:2px 5px;margin-left:4px;vertical-align:1px}
+.seg button[aria-pressed="false"] .soon{background:var(--yellow);color:var(--ink)}
+.soon-shop .item{cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form class="gbox" id="gform" autocomplete="off">
+    <div class="glock">S<svg viewBox="0 0 60 100"><path d="M0 0h26l34 50-34 50H0l34-50z"/></svg>30</div>
+    <div class="gsub">PAPAMOA</div>
+    <h1>Members only</h1>
+    <p>Enter the member code. You'll find it on the S30 Papamoa members Facebook page.</p>
+    <label for="gcode" style="position:absolute;left:-9999px">Member code</label>
+    <input id="gcode" inputmode="text" autocapitalize="characters" placeholder="Member code" required>
+    <button type="submit">Let me in</button>
+    <div class="err" id="gerr" role="alert"></div>
+  </form>
+</div>
+<script>
+(function(){
+  const H="922ba123499e1b32ff72ba2fd5837dcc3d087b90e3d3e315dabe7e6b4e71a97c";
+  async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  document.getElementById("gform").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const v=document.getElementById("gcode").value.trim().toUpperCase();
+    if(await sha(v)===H){try{localStorage.setItem("s30app-ok","1")}catch(_){ }document.documentElement.classList.add("s30-unlocked");}
+    else{document.getElementById("gerr").textContent="That code isn't right. Check the members Facebook page.";}
+  });
+})();
+</script>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crown" viewBox="0 0 40 26"><path d="M4 22 L2 6 L11 14 L15 2 L21 13 L28 3 L31 14 L38 7 L35 22 Z" fill="none" stroke="var(--yellow)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 25 Q20 21 35 25" fill="none" stroke="var(--yellow)" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="chev" viewBox="0 0 60 100"><path d="M0 0h26l34 50-34 50H0l34-50z"/></symbol></svg>
+
+<div class="app">
+  <header class="top">
+    <div class="st">Studio<br>Thirty<br><span>Papamoa</span></div>
+    <div class="strip-line"></div>
+    <div class="hdr-r">
+      <button class="icon-btn" id="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+      <a class="av" href="#me" aria-label="Your profile">ST</a>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="ptitle"><svg class="crown" viewBox="0 0 40 26"><use href="#crown"/></svg><h1>Kia ora</h1><span class="br big">Sam</span></div>
+    <span class="sample">Prototype · example data</span>
+
+    <div class="ybox">
+      <div class="ytab">Tomorrow</div>
+      <div class="ybody">
+        <div class="nc-top">
+          <div>
+            <div class="nc-name">Rogue</div>
+            <div class="nc-time">5:30PM</div>
+            <div class="nc-meta">Coach Darryl · 11 spots left</div>
+          </div>
+          <svg class="chev-mark" viewBox="0 0 60 100" fill="var(--ink)"><use href="#chev"/></svg>
+        </div>
+        <div class="nc-label">Your next class</div>
+      <div class="nc-btns">
+        <a class="btn dark" href="https://www.mindbodyonline.com/" target="_blank" rel="noopener">Open in Mindbody</a>
+        <a class="btn soft" href="#" id="addcal">Timetable</a>
+      </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row between" style="margin-bottom:12px"><span style="font-weight:700">This week</span><span class="muted" style="font-size:13px">3 classes</span></div>
+      <div class="week">
+        <div>M<i class="on">✓</i></div><div>T<i class="on">✓</i></div><div>W<i>·</i></div><div>T<i class="on today">✓</i></div><div>F<i>·</i></div><div>S<i>·</i></div><div>S<i>·</i></div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="stat"><b>14</b><small>Classes in Nov</small></div>
+      <div class="stat"><b>4</b><small>Week streak</small></div>
+      <div class="stat"><b>3</b><small>New PBs</small></div>
+    </div>
+
+    <div class="card">
+      <div class="row between"><span style="font-family:var(--head);font-weight:800;font-size:17px">250 Club</span><span class="val">233<span class="muted" style="font-weight:500"> / 250</span></span></div>
+      <div class="bar" style="margin-block:10px 8px"><i style="width:93.2%"></i></div>
+      <div class="muted" style="font-size:13px">17 classes to go. Hit 250 and you're in the newsletter.</div>
+    </div>
+
+    <div class="sec"><h2>Studio news</h2></div>
+    <div class="hscroll">
+      <div class="news"><span class="tagp y">New</span><div class="t">Xmas Awards nominations are open</div><div class="s">Nominate a member who's smashed it this year.</div></div>
+      <div class="news"><span class="tagp">Timetable</span><div class="t">Rogue is on the timetable</div><div class="s">Olympic lifting + conditioning.</div></div>
+      <div class="news"><span class="tagp">Nutrition</span><div class="t">Summer Incoming challenge</div><div class="s">4 weeks, small group. Check Nourish.</div></div>
+    </div>
+    <div class="foot"><div class="lockwrap"><span class="lock">S<svg viewBox="0 0 60 100"><use href="#chev"/></svg>30</span><span class="lock-sub">Papamoa</span></div><div class="vr"></div><div class="mot">Move better<br>Feel stronger<br>Belong here</div></div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="view" id="v-rewards" hidden>
+    <div class="ptitle has-rep"><div class="rep" aria-hidden="true"><span>Rewards</span><span>Rewards</span><span>Rewards</span><span>Rewards</span><span>Rewards</span></div><svg class="crown" viewBox="0 0 40 26"><use href="#crown"/></svg><h1>Rewards</h1><span class="br">Members only</span></div>
+    <div class="seg" id="rw-mode" role="group" aria-label="Rewards type">
+      <button aria-pressed="true" data-m="partners">Partner deals</button><button aria-pressed="false" data-m="points">S30 Points <span class="soon">Soon</span></button>
+    </div>
+
+    <div id="rw-points" hidden style="display:flex;flex-direction:column;gap:14px">
+      <div class="ybox">
+        <div class="ytab">Coming soon</div>
+        <div class="ybody" style="text-align:center;padding-top:34px">
+          <div class="pts-big" style="font-size:clamp(40px,13vw,56px)">S30 Points</div>
+          <div style="font-weight:700;font-size:15px;margin-top:10px">Earn points for showing up. Spend them on merch, supps and PT.</div>
+        </div>
+      </div>
+
+      <div class="sec"><h2>How it'll work</h2></div>
+      <div class="list">
+        <div class="li"><div class="ptile">01</div><div class="grow"><div class="t">Come to class</div><div class="s">Every class you attend earns points</div></div></div>
+        <div class="li"><div class="ptile">02</div><div class="grow"><div class="t">Get involved</div><div class="s">Events, polls, challenges and bringing a friend</div></div></div>
+        <div class="li"><div class="ptile">03</div><div class="grow"><div class="t">Cash them in</div><div class="s">Redeem in the app, show the code at the desk</div></div></div>
+      </div>
+
+      <div class="sec"><h2>Up for grabs</h2><span class="muted" style="color:var(--muted)">Sneak peek</span></div>
+      <div class="shop soon-shop">
+        <div class="item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-1 2-2 3-4 3s-3-1-4-3z"/></svg></div><div class="nm">S30 merch</div><div class="st">Tees, hoodies, shakers</div></div>
+        <div class="item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="15" rx="2"/><path d="M8 3h8v3H8z"/></svg></div><div class="nm">Supplements</div><div class="st">Protein, pre-workout</div></div>
+        <div class="item"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21c1-5 4-7 7-7s6 2 7 7"/></svg></div><div class="nm">PT sessions</div><div class="st">With an S30 coach</div></div>
+        <div class="item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z"/></svg></div><div class="nm">More to come</div><div class="st">Watch this space</div></div>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <div style="font-weight:700">Want in first?</div>
+        <div class="muted" style="font-size:13px;margin-top:4px">Get a notification the day S30 Points goes live.</div>
+        <button class="btn y" id="notify" style="margin-top:12px;width:100%">Notify me</button>
+      </div>
+    </div>
+
+    <div id="rw-partners" style="display:flex;flex-direction:column;gap:14px">
+    <div class="sub" style="margin-top:0">Show your card at partner businesses.</div>
+    <div class="mcard">
+      <div class="mc-rep" aria-hidden="true"><span>Member</span><span>Member</span><span>Member</span><span>Member</span><span>Member</span></div>
+      <div class="mc-in">
+        <div class="row between"><div class="lockwrap" style="align-items:flex-start"><span class="lock" style="font-size:30px">S<svg viewBox="0 0 60 100"><use href="#chev"/></svg>30</span><span class="lock-sub" style="font-size:9px">Papamoa</span></div><span class="live" id="clock">Active</span></div>
+        <div>
+          <div class="mc-label">Rewards member</div>
+          <div class="mc-name">Sam Taylor</div>
+          <div class="row between" style="margin-top:6px"><span class="code">No. 4821</span><span class="code">Since 2023</span></div>
+        </div>
+      </div>
+      <div class="mc-strip"><span>Show at the counter</span><svg viewBox="0 0 60 100"><use href="#chev"/></svg><svg viewBox="0 0 60 100"><use href="#chev"/></svg><svg viewBox="0 0 60 100"><use href="#chev"/></svg></div>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:-4px">The live clock shows staff it's not a screenshot.</div>
+    <div class="sec"><h2>Partners</h2><span class="muted" id="pcount" style="color:var(--muted)"></span></div>
+    <div class="chips" id="rw-seg" role="group" aria-label="Filter partners">
+      <button class="chip" aria-pressed="true" data-f="all">All</button><button class="chip" aria-pressed="false" data-f="food">Food</button><button class="chip" aria-pressed="false" data-f="beauty">Health &amp; beauty</button><button class="chip" aria-pressed="false" data-f="shop">Shopping</button><button class="chip" aria-pressed="false" data-f="home">Home &amp; services</button><button class="chip" aria-pressed="false" data-f="fun">Fun &amp; travel</button>
+    </div>
+    <div class="list" id="partners"></div>
+    </div>
+  </section>
+
+  <!-- LIFTS -->
+  <section class="view" id="v-lifts" hidden>
+    <div class="ptitle has-rep"><div class="rep" aria-hidden="true"><span>Lift heavy</span><span>Lift heavy</span><span>Lift heavy</span><span>Lift heavy</span><span>Lift heavy</span></div><svg class="crown" viewBox="0 0 40 26"><use href="#crown"/></svg><h1>My Lifts</h1><span class="br">Personal bests</span></div>
+    <div class="sub">Private. Only you can see these.</div>
+    <form class="card" id="logform" style="display:flex;flex-direction:column;gap:12px">
+      <label class="f">Lift<select id="lift"></select></label>
+      <div class="grid2">
+        <label class="f">Weight (kg)<input id="kg" type="number" inputmode="decimal" min="1" step="0.5" placeholder="80" required></label>
+        <label class="f">Reps<input id="reps" type="number" inputmode="numeric" min="1" max="20" value="1" required></label>
+      </div>
+      <div class="row between" style="flex-wrap:wrap"><span class="muted" id="est" style="font-size:13px">Estimated 1RM: –</span><button class="btn y" type="submit">Save lift</button></div>
+    </form>
+    <div class="sec"><h2>Personal bests</h2></div>
+    <div class="grid2" id="pbs"></div>
+    <div class="sec"><h2>Recent</h2></div>
+    <div class="list" id="recent"></div>
+  </section>
+
+  <!-- RANKS -->
+  <section class="view" id="v-board" hidden>
+    <div class="ptitle has-rep"><div class="rep" aria-hidden="true"><span>Ranks</span><span>Ranks</span><span>Ranks</span><span>Ranks</span><span>Ranks</span></div><svg class="crown" viewBox="0 0 40 26"><use href="#crown"/></svg><h1>Leaderboard</h1><span class="br">Papamoa</span></div>
+    <div class="sub">Most classes this month. Example names for now.</div>
+    <div class="seg" id="lb-seg" role="group" aria-label="Leaderboard">
+      <button aria-pressed="true" data-b="month">Classes · November</button><button aria-pressed="false" data-b="free">Coming soon</button>
+    </div>
+    <div class="podium" id="podium" style="margin-top:8px"></div>
+    <div class="list" id="board"></div>
+    <div class="card" id="lb-free" hidden style="text-align:center;padding-block:36px"><div class="br" style="font-size:22px">Coming soon</div><div class="muted" style="margin-top:6px">Saved for a challenge or new leaderboard.</div></div>
+  </section>
+
+  <!-- ME -->
+  <section class="view" id="v-me" hidden>
+    <div class="prof"><div class="av">ST</div><h1>Sam</h1><span class="br" style="font-size:30px;line-height:1">Taylor</span><div class="muted" style="font-size:14px">Member since March 2023</div></div>
+    <div class="grid3">
+      <div class="stat"><b>233</b><small>Total classes</small></div>
+      <div class="stat"><b>38</b><small>Best streak</small></div>
+      <div class="stat"><b>7</b><small>PBs this year</small></div>
+    </div>
+    <div class="sec"><h2>Milestones</h2></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="row between"><span style="font-weight:600">100 classes</span><span class="tagp g">Done</span></div>
+      <div><div class="row between" style="margin-bottom:6px"><span style="font-weight:600">250 Club</span><span class="muted val" style="font-weight:500">233 / 250</span></div><div class="bar"><i style="width:93.2%"></i></div></div>
+      <div><div class="row between" style="margin-bottom:6px"><span style="font-weight:600">500 Club</span><span class="muted val" style="font-weight:500">233 / 500</span></div><div class="bar"><i style="width:46.6%"></i></div></div>
+    </div>
+    <div class="sec"><h2>Fit3D scans</h2><span>Body fat %</span></div>
+    <div class="card">
+      <svg class="spark" viewBox="0 0 300 50" preserveAspectRatio="none" aria-label="Body fat trend from 27.1% to 24.3%">
+        <defs><linearGradient id="fg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--yellow)" stop-opacity=".35"/><stop offset="1" stop-color="var(--yellow)" stop-opacity="0"/></linearGradient></defs>
+        <path d="M10,8 L150,24 L290,40 L290,50 L10,50Z" fill="url(#fg)"/>
+        <polyline points="10,8 150,24 290,40" fill="none" stroke="var(--yellow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="290" cy="40" r="5" fill="var(--yellow)"/>
+      </svg>
+      <div class="row between" style="margin-top:10px"><div><div style="font-family:var(--head);font-weight:800;font-size:22px">24.3%</div><div class="muted" style="font-size:12px">3 Oct 2026 · 71.2 kg</div></div><span class="tagp g">−2.8% since April</span></div>
+    </div>
+    <div class="list">
+      <a class="li" href="https://www.mindbodyonline.com/" target="_blank" rel="noopener"><div class="grow"><div class="t">Membership &amp; bookings</div><div class="s">Opens Mindbody</div></div><span class="chev-r">›</span></a>
+      <a class="li" href="#" id="nourish"><div class="grow"><div class="t">Nutrition</div><div class="s">Opens Nourish</div></div><span class="chev-r">›</span></a>
+      <a class="li" href="#" id="xmas"><div class="grow"><div class="t">Xmas Awards</div><div class="s">Nominate a member</div></div><span class="chev-r">›</span></a>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="App sections"><div class="in">
+  <a class="tab" href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</a>
+  <a class="tab" href="#rewards" data-v="rewards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>Rewards</a>
+  <a class="tab" href="#lifts" data-v="lifts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Lifts</a>
+  <a class="tab" href="#board" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 21V11H3v10zM15 21V4H9v17zM21 21v-7h-6v7z"/></svg>Ranks</a>
+  <a class="tab" href="#me" data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</a>
+</div></nav>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const views=["home","rewards","lifts","board","me"];
+  function show(){
+    const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+    views.forEach(n=>{$("#v-"+n).hidden=n!==v});
+    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-current",t.dataset.v===v?"page":"false"));
+    window.scrollTo(0,0);
+  }
+  addEventListener("hashchange",show); show();
+
+  function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+  $("#bell").onclick=()=>toast("Notifications come in the real app");
+  $("#addcal").onclick=e=>{e.preventDefault();toast("Timetable comes from Mindbody")};
+  $("#nourish").onclick=e=>{e.preventDefault();toast("Links to Nourish in the real app")};
+  $("#xmas").onclick=e=>{e.preventDefault();toast("Links to the nominations form")};
+
+  function tick(){$("#clock").textContent="Active · "+new Date().toLocaleTimeString("en-NZ",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}
+  tick();setInterval(tick,1000);
+
+  function seg(sel,fn){document.querySelectorAll(sel+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll(sel+" button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b)})}
+
+  // Snapshot of the 'S30 rewards partners' tab (Trial System of God 2026), 12 Nov 2026. Live app reads the sheet directly.
+  const partners=[{"n": "Candied Courage Coffee Club", "c": "food", "d": "20% off"}, {"n": "The Wagon Papamoa", "c": "food", "d": "Free canned drink with a burger"}, {"n": "Pap House", "c": "food", "d": "10% off food"}, {"n": "Brow Beauty Loft", "c": "beauty", "d": "15% off services or 10% off retail"}, {"n": "Caci", "c": "beauty", "d": "$100 credit when you join on a membership"}, {"n": "The Wellness Hub", "c": "beauty", "d": "20% off your 1st and 2nd chiropractic or kinesiology appointments"}, {"n": "Cosmetic Inc Studio", "c": "beauty", "d": "$100 off cosmetic tattoo"}, {"n": "Charm Body Piercing Bayfair", "c": "beauty", "d": "20% off (excludes promos)"}, {"n": "Boutique Physio Te Puke", "c": "beauty", "d": "Free initial appointments under ACC"}, {"n": "Väva Samman", "c": "beauty", "d": "Use code S30 when booking healing sessions & events"}, {"n": "The Sauna Project", "c": "beauty", "d": "15% off with code S30"}, {"n": "Refinery Studios Papamoa", "c": "beauty", "d": "20% off services with Allie"}, {"n": "Lorna Jane", "c": "shop", "d": "20% off, in store only"}, {"n": "LSKD", "c": "shop", "d": "15% off with code S30Papamoa15"}, {"n": "Smoove Vintage", "c": "shop", "d": "15% off"}, {"n": "Wash n Shine", "c": "home", "d": "15% off auto services (code Thirty15 at the bay)"}, {"n": "Shoreline Pool Services", "c": "home", "d": "First valet free when you sign up weekly or fortnightly"}, {"n": "Tauranga Window Cleaning", "c": "home", "d": "20% off"}, {"n": "Eden Propertycare", "c": "home", "d": "10% off large one-offs, free fertiliser for ongoing clients"}, {"n": "Quality Air Conditioning", "c": "home", "d": "$160 heat pump service and deep clean"}, {"n": "Elite Surface Solutions", "c": "home", "d": "10% off residential projects"}, {"n": "Independent Safety Solutions BOP", "c": "home", "d": "Free consult, 10% off new systems and test & tag"}, {"n": "Emma Jane Photography", "c": "home", "d": "15% off signature or heirloom sessions"}, {"n": "The Italians Catering", "c": "home", "d": "15% off wedding & private event catering"}, {"n": "The Cave", "c": "fun", "d": "$10 off per person, or code S30VIP online"}, {"n": "Flight Centre Bayfair", "c": "fun", "d": "$50 off per person / booking"}];
+  function renderPartners(f){
+    const list=partners.filter(p=>f==="all"||p.c===f);
+    $("#pcount").textContent=list.length+" businesses";
+    $("#partners").innerHTML=list.map(p=>`<div class="li"><div class="tile">${p.n.replace(/^The /,"")[0]}</div><div class="grow"><div class="t">${p.n}</div><div class="deal">${p.d}</div></div></div>`).join("");
+  }
+  renderPartners("all");
+  seg("#rw-seg",b=>renderPartners(b.dataset.f));
+
+  const LIFTS=["Back Squat","Front Squat","Deadlift","Bench Press","Strict Press","Power Clean","Clean & Jerk","Snatch","Hip Thrust"];
+  $("#lift").innerHTML=LIFTS.map(l=>`<option>${l}</option>`).join("");
+  const KEY="s30-lifts-v1";
+  const seed=[
+    {l:"Back Squat",kg:90,r:3,d:"2026-11-10"},{l:"Back Squat",kg:85,r:3,d:"2026-10-20"},{l:"Back Squat",kg:80,r:3,d:"2026-09-29"},
+    {l:"Deadlift",kg:110,r:1,d:"2026-11-04"},{l:"Deadlift",kg:105,r:1,d:"2026-10-07"},
+    {l:"Power Clean",kg:55,r:2,d:"2026-11-06"},{l:"Strict Press",kg:40,r:5,d:"2026-10-28"}
+  ];
+  let log;
+  try{log=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){log=seed}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}}
+  const e1rm=(kg,r)=>r===1?kg:Math.round(kg*(1+r/30)*2)/2;
+  const fmtD=s=>new Date(s+"T12:00").toLocaleDateString("en-NZ",{day:"numeric",month:"short"});
+  function renderLifts(){
+    const best={};
+    log.forEach(x=>{const v=e1rm(x.kg,x.r);if(!best[x.l]||v>best[x.l].v)best[x.l]={v,x}});
+    const names=Object.keys(best);
+    $("#pbs").innerHTML=names.length?names.map(n=>`<div class="stat"><small>${n}</small><div class="pbv">${best[n].v}<small>kg</small></div><div class="muted" style="font-size:12px">${best[n].x.kg}kg × ${best[n].x.r} · ${fmtD(best[n].x.d)}</div></div>`).join(""):`<div class="muted">No lifts yet. Log your first one above.</div>`;
+    const rec=[...log].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,8);
+    $("#recent").innerHTML=rec.map(x=>{const isPb=best[x.l].x===x;return `<div class="li"><div class="grow"><div class="t">${x.l}</div><div class="s">${fmtD(x.d)} · ${x.kg}kg × ${x.r}</div></div>${isPb?'<span class="tagp y">PB</span>':''}</div>`}).join("");
+  }
+  renderLifts();
+  function upd(){const kg=+$("#kg").value,r=+$("#reps").value;$("#est").textContent="Estimated 1RM: "+(kg&&r?e1rm(kg,r)+" kg":"–")}
+  $("#kg").oninput=upd;$("#reps").oninput=upd;
+  $("#logform").onsubmit=ev=>{
+    ev.preventDefault();
+    const l=$("#lift").value,kg=+$("#kg").value,r=+$("#reps").value;if(!kg||!r)return;
+    const prev=Math.max(0,...log.filter(x=>x.l===l).map(x=>e1rm(x.kg,x.r)));
+    log.push({l,kg,r,d:new Date().toISOString().slice(0,10)});save();renderLifts();
+    toast(e1rm(kg,r)>prev?"New PB: "+l:"Lift saved");
+    $("#kg").value="";upd();
+  };
+
+  const boards={
+    month:{unit:"classes",rows:[["Aroha K",21],["Mia R",19],["Jake T",18],["Hana W",17],["Sam Taylor",14,1],["Liam P",13],["Grace M",12],["Tom B",11]]},
+    streak:{unit:"weeks",rows:[["Grace M",38],["Aroha K",31],["Liam P",24],["Mia R",19],["Hana W",12],["Jake T",9],["Sam Taylor",4,1],["Tom B",3]]},
+    challenge:{unit:"pts",rows:[["Mia R",412],["Jake T",398],["Sam Taylor",377,1],["Aroha K",360],["Tom B",344],["Hana W",321],["Grace M",300],["Liam P",288]]}
+  };
+  const ini=n=>n.split(" ").map(w=>w[0]).join("");
+  function renderBoard(k){
+    const b=boards[k],r=b.rows,order=[[r[1],2,64],[r[0],1,92],[r[2],3,48]];
+    $("#podium").innerHTML=order.map(([x,n,h])=>`<div class="p ${n===1?"first":""}"><span class="ava">${ini(x[0])}</span><div class="nm">${x[0]}</div><div class="v">${x[1]} ${b.unit}</div><div class="blk" style="height:${h}px">${n}</div></div>`).join("");
+    $("#board").innerHTML=r.slice(3).map((x,i)=>`<div class="li ${x[2]?"me":""}"><span class="rank">${i+4}</span><span class="ava">${ini(x[0])}</span><div class="grow"><div class="t">${x[0]}${x[2]?" (you)":""}</div></div><span class="val">${x[1]} <span class="muted" style="font-weight:500">${b.unit}</span></span></div>`).join("");
+  }
+
+  // S30 Points: coming soon teaser
+  seg("#rw-mode",b=>{const p=b.dataset.m==="points";$("#rw-points").hidden=!p;$("#rw-partners").hidden=p;});
+  $("#notify").onclick=()=>{$("#notify").textContent="You're on the list";$("#notify").disabled=true;toast("We'll let you know");};
+  renderBoard("month");
+  seg("#lb-seg",b=>{const free=b.dataset.b==="free";$("#lb-free").hidden=!free;$("#podium").hidden=free;$("#board").hidden=free;});
+})();
+</script>
+
+</body>
+</html>
